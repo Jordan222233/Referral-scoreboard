@@ -2,64 +2,843 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Referral scoreboard: link test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Referral scoreboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{--red:#d0202e;--ink:#111;--mut:#5d5d63;--soft:#f3f3f4;--line:#dcdce0}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
-header{background:var(--red);color:#fff;padding:18px 20px}
-header h1{margin:0;font-size:22px}
-main{max-width:560px;margin:0 auto;padding:20px}
-.card{background:var(--soft);border-radius:16px;padding:16px 18px;margin-bottom:16px}
-.card h2{margin:0 0 8px;font-size:17px}
-ul{margin:0;padding-left:20px}
-li{margin:4px 0}
-.ok{color:#137a3a;font-weight:600}.bad{color:var(--red);font-weight:600}
-label{display:block;font-weight:600;margin:10px 0 4px}
-input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
-button{margin-top:14px;width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}
-button:disabled{opacity:.6}
-#res{margin-top:12px}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5a5a5a,#a3a3a3);--line:light-dark(#e4e4e4,#2a2a2a);--field:light-dark(#d0202e,#7a0f17);--fink:#fff;--red:#d0202e;--soft:light-dark(#f5f5f5,#151515);--hi:light-dark(#0b0b0b,#ffffff);--hink:light-dark(#fff,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px;margin-bottom:14px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--field);color:var(--fink)}
+.hg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.hg,.g2{grid-template-columns:minmax(0,1fr)}}
+.sub{margin:10px 0 18px;max-width:52ch}
+.status{font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.status i{width:9px;height:9px;border-radius:50%;background:#999;display:inline-block}
+.status.on i{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.tabs button{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:99px;padding:8px 16px;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--fink);color:var(--field)}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big .num{font-size:clamp(64px,11vw,128px);letter-spacing:-.02em}
+.kp{display:flex;flex-wrap:wrap;gap:8px 28px;margin:10px 0 18px}
+.kp b{font-family:"Space Grotesk",sans-serif;font-size:28px;display:block;line-height:1.1}
+.kp span{font-size:14px}
+.gbar{height:14px;border:1.5px solid currentColor;border-radius:99px;overflow:hidden}
+.gbar i{display:block;height:100%;background:currentColor;width:0;transition:width .6s}
+.gt{font-size:14px;margin-top:6px}
+.me{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px}
+.me .num{font-size:48px}
+.me dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.me dt{font-size:13px;color:var(--mut)}.me dd{margin:0;font:700 22px "Space Grotesk",sans-serif}
+.me p{margin:10px 0 0;font-size:15px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border-radius:12px;min-height:44px}
+:focus-visible{outline:3px solid #d0202e;outline-offset:2px}
+input{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.rr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:480px){.rr{grid-template-columns:minmax(0,1fr) auto;}.rr .ph{grid-column:1}.rr .ck{grid-row:2;grid-column:2}.rr .x{grid-row:1;grid-column:2}}
+.ck{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin:0;min-height:44px;white-space:nowrap}
+.ck input{width:20px;min-height:20px;height:20px;accent-color:#d0202e}
+.x{background:transparent;border:1.5px solid var(--line);color:var(--mut);width:44px;font-size:20px;line-height:1}
+.ghost{background:transparent;color:var(--ink);border:1.5px dashed var(--line);padding:8px 16px;width:100%}
+.pri{background:var(--hi);color:var(--hink);border:0;padding:14px 22px;font-weight:600;width:100%;margin-top:18px;font-size:17px}
+.pri:disabled{opacity:.5}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px)}
+ol,ul{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lb .rk{font:700 22px "Space Grotesk",sans-serif;color:var(--mut)}
+.lb li:first-child .rk{color:var(--ink)}
+.lb .nm{font-weight:600}
+.lb .pt{font:700 24px "Space Grotesk",sans-serif;text-align:end}
+.lb .bar{grid-column:2/4;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.lb .bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.lb li.you .bar i{background:#d0202e}
+.lb .mini{grid-column:2/4;font-size:14px;color:var(--mut)}
+.alt{background:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.ctl input{max-width:280px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--bg);color:var(--ink);padding:8px 14px}
+.seg button[aria-pressed=true]{background:var(--hi);color:var(--hink)}
+.sm{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:8px 14px}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ref{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.ref h3{margin:0;font:700 19px "Space Grotesk",sans-serif}
+.ref .meta{font-size:14px;color:var(--mut)}
+.ref a{color:var(--ink);font-weight:600}
+.ref .acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ref .acts button{flex:1;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);padding:8px 10px;min-width:110px}
+.ref .acts button[aria-pressed=true]{background:#d0202e;border-color:#d0202e;color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--field);color:var(--fink);align-self:flex-start}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mut);text-align:center}
+.feed li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.feed .tx{flex:1}
+.feed .tm{font-size:13px;color:var(--mut);display:block}
+.feed .x{width:auto;padding:4px 12px;font-size:14px;min-height:36px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:var(--line)}
+.dot.q{background:#d0202e}.dot.s{background:var(--ink)}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(calc(100% + 60px));visibility:hidden;background:var(--hi);color:var(--hink);padding:12px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:9;max-width:calc(100% - 32px)}
+#toast.on{transform:translateX(-50%);visibility:visible}
+#toast button{background:transparent;color:inherit;border:1.5px solid currentColor;padding:4px 12px;min-height:36px}
+.cf{position:fixed;top:-10px;width:10px;height:14px;z-index:8;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.gbar i,#toast{transition:none}}
+.warn{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}.warn ul{margin:6px 0 0;padding-left:18px;list-style:disc}
+</style>
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;background:var(--field);color:var(--fink);padding:24px 16px}
+.gate .box{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(22px,4vw,36px);width:min(100%,440px)}
+.gate h1{font-size:clamp(30px,6vw,42px);margin-bottom:8px}
+.err{color:#c0262d;font-size:15px;min-height:1.4em;margin:10px 0 0}
+.lnk{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;min-height:44px;font-size:15px}
+.names{display:grid;gap:8px;margin-top:14px}
+.names button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;text-align:start;font-weight:600}
+.names button:disabled{opacity:.45;cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top .lnk{color:inherit}
+[hidden]{display:none!important}
+</style>
+<style>
+/* app shell + tabs */
+.bar{background:var(--field);color:var(--fink);padding:12px max(5vw,16px);padding-top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar h1{font-size:22px}
+.bar .lnk{color:inherit}
+.nav{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px) 0}
+.nav button{flex:1;background:var(--soft);color:var(--ink);border:0;border-radius:12px;padding:10px 8px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.nav .ct{font-size:12px;font-weight:500;opacity:.8}
+@media(max-width:700px){
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom));gap:2px}
+  .nav button{background:transparent;font-size:13px;padding:6px 4px}
+  .nav button[aria-selected=true]{background:transparent;color:var(--red)}
+  #app{padding-bottom:84px}
+  #toast{bottom:96px}
+}
+.pane{padding-block:20px 40px;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.pane>.wrap{max-width:1240px;margin:0 auto}
+.pane h2{margin-top:4px}
+.today{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.today div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.today b{display:block;font:700 28px/1.1 "Space Grotesk",sans-serif}
+.today span{font-size:13px;color:var(--mut)}
+.today b small{font-size:16px;color:var(--mut);font-weight:600}
+.today .gb{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.today .gb i{display:block;height:100%;background:var(--red);border-radius:3px;transition:width .6s}
+.today .hit{background:var(--red);color:#fff}.today .hit span,.today .hit b small{color:#fff}.today .hit .gb{background:rgba(255,255,255,.35)}.today .hit .gb i{background:#fff}
+.lbh .gtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.lbh .gtop h2{margin:0}
+.gnote{font-size:13px;opacity:.9;margin:14px 0 0}
+.gbl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.pc{background:var(--soft);border-radius:16px;padding:12px 14px;cursor:pointer;border:2px solid transparent}
+.pc.you{border-color:var(--red)}
+.pc.ghost{opacity:.6}
+.pc .ph{display:flex;align-items:center;gap:10px}
+.pc .rk{font:700 24px "Space Grotesk",sans-serif;width:28px;text-align:center;flex:none}
+.pc.r1 .rk{color:#c9a227}.pc.r2 .rk{color:#8d99a6}.pc.r3 .rk{color:#b0703a}
+.pc .who{flex:1;min-width:0}
+.pc .nm{display:block;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .tier{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .hc{text-align:center;line-height:1;flex:none;padding:6px 10px;border-radius:12px}
+.pc .hc b{display:block;font:700 24px "Space Grotesk",sans-serif}
+.pc .hc span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.pc.all .hc{background:var(--red);color:#fff}.pc.all .hc span{color:#fff}
+.pc .ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.m span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m b{display:block;font:700 20px/1.15 "Space Grotesk",sans-serif}
+.m b small{font-size:13px;color:var(--mut);font-weight:600}
+.m .gb{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.m .gb i{display:block;height:100%;background:#8a8a8e;border-radius:3px;transition:width .6s}
+.m.ok b{color:var(--red)}.m.ok .gb i{background:var(--red)}
+.m.ok span{color:var(--red);font-weight:700}
+.pc .dt{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;cursor:default}
+.pc .dt table{width:100%;border-collapse:collapse;font-size:14px}
+.pc .dt th{font-size:12px;color:var(--mut);font-weight:600}
+.pc .dt th,.pc .dt td{padding:5px 4px;text-align:center}.pc .dt td:first-child{text-align:start}
+.pc .dt .bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#setd{border:0;border-radius:20px;padding:clamp(18px,4vw,28px);width:min(520px,94vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink)}
+#setd::backdrop{background:rgba(0,0,0,.5)}
+#setd h2{margin:0 0 6px}
+.sf{border:0;padding:0;margin:0 0 10px}.sf legend{font-weight:600;margin-bottom:6px}
+.g4f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g4f label{font-size:14px;font-weight:600;margin:0}
+.g4f input{margin-top:4px}
+#steam{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical;margin-top:4px}
+.upd{margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:14px}
+.upd b{display:block;font-size:15px;margin-bottom:4px}
+.upd button{margin-top:10px}
+#gear:not([hidden])+#gsep::after{content:" ·"}
+.gm{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #ffd54a;transition:left .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.gm span{position:absolute;top:1px;right:4px;font-size:11px;font-weight:700;color:#ffd54a;white-space:nowrap}
+.rhead .gk{color:#ffd54a;font-weight:600}
+.sb .ck{display:block;font-size:12px;font-weight:700;line-height:1;opacity:.85}
+.sb tr.gr th{font-size:12px;font-weight:500;padding-bottom:2px}
+#gh{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--red);color:#fff;font-weight:700;padding:12px 20px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:60;transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:92vw;text-align:center}
+#gh.on{transform:translate(-50%,0)}
+.lg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.lg{grid-template-columns:minmax(0,1fr)}}
+/* leaderboard hero */
+.lbh{background:var(--field);color:var(--fink);border-radius:22px;padding:clamp(16px,3vw,28px);margin-bottom:18px}
+.lbh h2{color:inherit;margin-bottom:10px}
+.lbh .seg{border-color:rgba(255,255,255,.5);background:transparent}
+.lbh .seg button{background:transparent;color:#fff}
+.lbh .seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+.sel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kp4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:4px}
+.kp4 div{border-top:2px solid currentColor;padding-top:8px}
+.kp4 b{display:block;font:700 clamp(34px,6vw,60px)/1 "Space Grotesk",sans-serif}
+.kp4 span{font-size:14px;font-weight:600}
+.kp4 small{display:block;font-size:13px;opacity:.8}
+@media(max-width:520px){.kp4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* race */
+.race{background:#2b2b2e;border-radius:18px;padding:12px 12px 6px;position:relative;overflow:hidden;margin-bottom:8px}
+.rhead{display:flex;justify-content:space-between;color:#fff;font-size:13px;margin:0 2px 8px}
+.lane{position:relative;height:62px;border-bottom:2px dashed rgba(255,255,255,.35)}
+.lane:last-child{border-bottom:0}
+.lane::after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/14px 14px}
+.car{position:absolute;bottom:6px;left:0;width:96px;transition:left .9s cubic-bezier(.2,.8,.2,1);background:none;border:0;padding:0;min-height:0;cursor:pointer;color:#fff;text-align:center}
+.car svg{width:72px;height:30px;display:block;margin:0 auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.car .tg{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.car .tg b{color:#ffd54a}
+.car[aria-pressed=true] .tg{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.car{transition:none}}
+.hint2{font-size:13px;color:var(--mut);margin:4px 0 16px}
+/* standings */
+.stand li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.stand .rk{font:700 24px "Space Grotesk",sans-serif;text-align:center}
+.stand li:nth-child(1) .rk{color:#c9a227}.stand li:nth-child(2) .rk{color:#8d99a6}.stand li:nth-child(3) .rk{color:#b0703a}
+.stand .nm{font-weight:600}
+.stand .tier{font-size:13px;color:var(--mut)}
+.stand .v{font:700 26px "Space Grotesk",sans-serif;text-align:end;line-height:1}
+.stand .v small{display:block;font:500 12px Inter,sans-serif;color:var(--mut)}
+.stand .bd{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+.stand li.you .nm::after{content:" (you)";font-weight:400;color:var(--mut)}
+/* driver card */
+.dc{border:2px solid var(--ink);border-radius:18px;padding:16px;margin:4px 0 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.dc svg{width:84px;height:36px}
+.dc h3{margin:0;font:700 20px "Space Grotesk",sans-serif}
+.dc .tier{font-size:14px;color:var(--mut)}
+.dc table{grid-column:1/3;width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.dc th,.dc td{padding:6px 4px;text-align:end;border-bottom:1px solid var(--line)}
+.dc th:first-child,.dc td:first-child{text-align:start}
+.dc td b{font-family:"Space Grotesk",sans-serif}
+.dc .bd{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sb{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:15px}
+.sb th{font-size:13px;color:var(--mut);font-weight:600;text-align:center;padding:0 2px}
+.sb th.dn{text-align:start}
+.sb th button{background:none;border:0;color:inherit;font:inherit;padding:4px 2px;min-height:44px;width:100%}
+.sb th button[aria-pressed=true]{color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.sb td{padding:8px 4px;background:var(--soft);text-align:center}
+.sb td:first-child{border-radius:12px 0 0 12px}.sb td:last-child{border-radius:0 12px 12px 0}
+.sb tr{cursor:pointer}
+.sb .rk{font:700 20px "Space Grotesk",sans-serif;width:34px}
+.sb tr:nth-child(1) .rk{color:#c9a227}.sb tr:nth-child(2) .rk{color:#8d99a6}.sb tr:nth-child(3) .rk{color:#b0703a}
+.sb .dn{text-align:start;max-width:38vw}
+.sb .nm{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb .tier{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb td.n{font:700 20px "Space Grotesk",sans-serif;min-width:44px}
+.sb td.on{box-shadow:inset 0 -3px 0 var(--ink)}
+.sb td.ld{background:var(--red);color:#fff}
+.sb tr.you td{background:light-dark(#fde8ea,#3a1216)}
+.sb tr.you td.ld{background:var(--red)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.legend div{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px}
+.legend b{display:block;font-size:15px}
+details.how{margin-top:18px}
+details.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.lb2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.lb2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><h1>Referral scoreboard: link test</h1></header>
-<main>
-  <div class="card"><h2 class="ok">✓ This page opened</h2>If you can read this on your work computer, the network allows this link.</div>
-  <div class="card"><h2>Network check</h2><ul id="chk"></ul><p id="sum" style="margin:8px 0 0"></p></div>
-  <div class="card">
-    <h2>Sign-in check</h2>
-    <form id="f">
-      <label for="em">Work email</label><input id="em" type="email" autocomplete="username" required>
-      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
-      <button id="b">Test sign-in</button>
-    </form>
-    <div id="res" role="status" aria-live="polite"></div>
-  </div>
-</main>
-<script type="module">
-const B='https://www.gstatic.com/firebasejs/10.12.2/';
-const cfg={apiKey:"AIzaSyCo5sj0qi_QNgCF-8JwuWrZ7PSVkrpFPlA",authDomain:"referral-db439.firebaseapp.com",projectId:"referral-db439",appId:"1:126559519593:web:d4b36fa1313871878c33f8"};
+<div id="rsroot">
+
+<div class="gate" id="gSetup" hidden><div class="box"><h1>Almost ready</h1><p>This site isn't connected to its database yet.</p></div></div>
+<div class="gate" id="gLoad"><div class="box"><h1>Referral scoreboard</h1><p>Loading…</p></div></div>
+
+<div class="gate" id="gLogin" hidden><div class="box">
+  <h1>Referral scoreboard</h1>
+  <p style="margin:0 0 6px">Sign in with your work email and the password you were given.</p>
+  <form id="lf" novalidate>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="pri" type="submit" id="lb1">Sign in</button>
+  </form>
+  <button type="button" class="lnk" id="fp">Forgot or need to set your password?</button>
+  <p class="err" id="le" role="alert"></p>
+  <p class="hint" id="dm" hidden>Test mode: type any email and password. Entries save on this device only.</p>
+  <div class="warn" id="chk" hidden></div>
+</div></div>
+
+<div class="gate" id="gName" hidden><div class="box">
+  <h1>Which one is you?</h1>
+  <p style="margin:0">Pick your name once. It's how you show up on the leaderboard.</p>
+  <div class="names" id="nl"></div>
+  <p class="err" id="ne" role="alert"></p>
+  <button type="button" class="lnk" data-out>Sign out</button>
+</div></div>
+
+<div id="app" hidden>
+  <header class="bar">
+    <h1>Referral scoreboard</h1>
+    <span style="font-size:14px"><span class="status" id="st"><i></i><span>Connecting…</span></span> · <span id="who1"></span> · <button type="button" class="lnk" id="gear" hidden>Settings</button><span id="gsep"></span> <button type="button" class="lnk" data-out>Sign out</button></span>
+  </header>
+  <p class="warn" id="dm2" hidden style="margin:10px max(5vw,16px) 0">Test mode: entries save on this device only. Nothing is shared with the team.</p>
+
+  <nav class="nav" role="tablist" id="nav">
+    <button type="button" role="tab" data-tab="log" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Log an ask</button>
+    <button type="button" role="tab" data-tab="pipeline" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg><span>Pipeline <span class="ct" id="ctp"></span></span></button>
+    <button type="button" role="tab" data-tab="leaderboard" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Leaderboard</button>
+  </nav>
+
+  <!-- TAB 1: LOG -->
+  <section class="pane" id="t-log" role="tabpanel">
+    <div class="wrap lg">
+      <div class="card">
+        <h2>Log an ask</h2>
+        <form id="f" novalidate>
+          <label for="cust">Who did you ask?</label>
+          <input id="cust" autocomplete="off" placeholder="Customer name">
+          <fieldset>
+            <legend>Referrals they gave you (name and phone)</legend>
+            <div id="refs"></div>
+            <button type="button" class="ghost" id="add">Add another referral</button>
+          </fieldset>
+          <p class="hint">No referral? Save anyway. The ask still counts.</p>
+          <label for="note">Note</label>
+          <input id="note" autocomplete="off" placeholder="Optional: best time to call, relationship, etc.">
+          <button class="pri" id="save" type="submit">Save ask</button>
+        </form>
+      </div>
+      <div>
+        <h2>Your day vs. goal</h2>
+        <div class="today" id="myday"></div>
+        <div class="me" id="me" style="border:1.5px solid var(--line)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PIPELINE -->
+  <section class="pane alt" id="t-pipeline" role="tabpanel" hidden>
+    <div class="wrap">
+      <h2>Referral pipeline</h2>
+      <div class="ctl">
+        <div class="seg" id="pf">
+          <button type="button" data-f="open" aria-pressed="true">Need a quote</button>
+          <button type="button" data-f="quoted" aria-pressed="false">Quoted</button>
+          <button type="button" data-f="sold" aria-pressed="false">Sold</button>
+          <button type="button" data-f="all" aria-pressed="false">All</button>
+        </div>
+        <div class="seg" id="who">
+          <button type="button" data-w="me" aria-pressed="true">Mine</button>
+          <button type="button" data-w="all" aria-pressed="false">Whole team</button>
+        </div>
+        <input id="q" type="search" placeholder="Search name or phone" autocomplete="off">
+        <button type="button" class="sm" id="csv">Download this year (CSV)</button>
+      </div>
+      <div class="pl" id="pl"></div>
+      <p class="note">Shows referrals from the last 90 days.</p>
+    </div>
+  </section>
+
+  <!-- TAB 3: LEADERBOARD -->
+  <section class="pane" id="t-leaderboard" role="tabpanel" hidden>
+    <div class="wrap">
+      <div class="lbh">
+        <div class="gtop">
+          <h2 id="gt">Today's goals</h2>
+          <div class="seg" id="per">
+            <button type="button" data-p="day" aria-pressed="true">Today</button>
+            <button type="button" data-p="month" aria-pressed="false">This month</button>
+            <button type="button" data-p="year" aria-pressed="false">This year</button>
+          </div>
+        </div>
+        <div class="kp4" id="g4"></div>
+        <p class="gnote" id="gnote"></p>
+      </div>
+      <p id="seedw" hidden><button type="button" class="sm" id="seed">Fill in sample teammates (preview only)</button></p>
+      <h2>Goal board</h2>
+      <p class="hint2" style="margin-top:-8px">Ranked by goals hit. A red bar with a ✓ means that goal is hit. Tap a name for details.</p>
+      <div class="gbl" id="gb"></div>
+      <div class="lb2" style="margin-top:28px">
+        <div>
+          <h2 id="tl">Team totals today</h2>
+          <div class="kp4" id="tk"></div>
+          <details class="how"><summary>How goals, ranks and badges work</summary><div class="legend" id="legend"></div></details>
+        </div>
+        <div>
+          <h2>Live feed</h2>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="setd" aria-labelledby="sett">
+  <h2 id="sett">Settings</h2>
+  <p class="hint" style="margin-top:0">Only you see this. Changes show up for the whole team right away.</p>
+  <fieldset class="sf"><legend>Goals for each person</legend>
+    <div class="g4f">
+      <label>Asks a day<input type="number" min="1" inputmode="numeric" id="sg-a"></label>
+      <label>Referrals a day<input type="number" min="1" inputmode="numeric" id="sg-r"></label>
+      <label>Quotes a day<input type="number" min="1" inputmode="numeric" id="sg-q"></label>
+      <label>Sales a week<input type="number" min="1" inputmode="numeric" id="sg-s"></label>
+    </div>
+  </fieldset>
+  <label for="steam">Team (one name per line)</label>
+  <textarea id="steam" rows="7" autocomplete="off"></textarea>
+  <p class="hint">Taking a name off the list doesn't delete that person's numbers.</p>
+  <button type="button" class="pri" id="ssave">Save settings</button>
+  <div class="upd" id="supd"></div>
+  <button type="button" class="ghost" id="sclose" style="margin-top:14px">Close</button>
+</dialog>
+<div id="gh" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"><span id="tt"></span><button type="button" id="tu" hidden>Undo</button></div>
+
+</div>
+<script>
+window.APP_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyCo5sj0qi_QNgCF-8JwuWrZ7PSVkrpFPlA",
+    authDomain: "referral-db439.firebaseapp.com",
+    projectId: "referral-db439",
+    appId: "1:126559519593:web:d4b36fa1313871878c33f8"
+  }
+};
+</script>
+<script type="text/plain" id="appjs">
+window.__rsParsed=1;
+const APP_BUILT=1797547628;
+const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const $=s=>document.querySelector(s);
-const T=[['Firebase code (gstatic.com)',()=>import(B+'firebase-app.js')],
-  ['Firebase login (identitytoolkit.googleapis.com)',()=>fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})],
-  ['Firebase database (firestore.googleapis.com)',()=>fetch('https://firestore.googleapis.com/v1/projects/test/databases/(default)/documents/test/test')]];
-let bad=0;
-for(const[n,f]of T){const li=document.createElement('li');li.textContent='Checking '+n+'…';$('#chk').appendChild(li);
-  try{await Promise.race([f(),new Promise((_,r)=>setTimeout(r,8000))]);li.innerHTML='<span class="ok">✓</span> '+n}catch(_){bad++;li.innerHTML='<span class="bad">✗</span> '+n+': blocked'}}
-$('#sum').innerHTML=bad?`<span class="bad">${bad} of 3 blocked.</span>`:'<span class="ok">All clear.</span>';
-$('#f').addEventListener('submit',async e=>{e.preventDefault();const r=$('#res'),b=$('#b');b.disabled=true;r.textContent='Signing in…';
+const C=window.APP_CONFIG||{};
+const show=id=>{for(const g of ['gSetup','gLoad','gLogin','gName','app'])$('#'+g).hidden=g!==id};
+const DEMO=!C.firebase?.apiKey||!C.firebase?.projectId;
+
+/* ---------- test mode: a stand-in database kept on this device ---------- */
+function fakeFirebase(){
+  const K='rs-demo2';let st=null;try{st=JSON.parse(localStorage.getItem(K))}catch(_){}
+  st=st&&st.users?st:{users:{},asks:{}};st.cfg=st.cfg||{};
+  const L=new Set(),cp=o=>JSON.parse(JSON.stringify(o));
+  const fire=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(_){}L.forEach(f=>f())};
+  const make=r=>{if(r.n){const docs=Object.entries(st[r.n]).filter(([,d])=>!r.min||d.at>=r.min).map(([id,d])=>({id,data:()=>d}));return{docs,forEach(f){docs.forEach(f)},metadata:{fromCache:false}}}const d=(st[r.c]||{})[r.id];return{exists:()=>!!d,data:()=>d}};
+  const INC=Symbol();
+  const apply=(r,d)=>{const o=st[r.c][r.id]=st[r.c][r.id]||{};for(const[k,v]of Object.entries(d)){const p=k.split('.');let t=o;for(const x of p.slice(0,-1))t=t[x]=t[x]||{};const l=p.at(-1);t[l]=v&&v[INC]!==undefined?(t[l]||0)+v[INC]:cp(v)}};
+  let u=null,acb=null;try{u=JSON.parse(sessionStorage.getItem('rs-demo-u'))}catch(_){}
+  const setU=v=>{u=v;try{sessionStorage.setItem('rs-demo-u',JSON.stringify(v))}catch(_){}setTimeout(()=>acb&&acb(u))};
+  const auth={get currentUser(){return u}};
+  const Af={getAuth:()=>auth,onAuthStateChanged:(a,cb)=>{acb=cb;setTimeout(()=>cb(u))},
+    signInWithEmailAndPassword:async(a,em)=>setU({uid:'demo-'+(em||'me').toLowerCase().replace(/[^a-z0-9]/g,''),email:em||'demo'}),
+    sendPasswordResetEmail:async()=>{},signOut:()=>setU(null)};
+  const Ff={initializeFirestore:()=>({}),getFirestore:()=>({}),persistentLocalCache:()=>0,persistentMultipleTabManager:()=>0,
+    collection:(d,n)=>({n}),query:(c,w)=>({...c,min:w?.min}),where:(f,o,v)=>({min:v}),doc:(a,c,id)=>a&&a.n?{c:a.n,id:Math.random().toString(36).slice(2)}:{c,id},
+    increment:n=>({[INC]:n}),
+    onSnapshot:(r,a,b)=>{const cb=typeof a==='function'?a:b,f=()=>cb(make(r));L.add(f);setTimeout(f);return()=>L.delete(f)},
+    getDocs:async r=>make(r),getDoc:async r=>make(r),
+    setDoc:async(r,d,o)=>{st[r.c][r.id]=o?.merge?{...st[r.c][r.id],...cp(d)}:cp(d);fire()},
+    updateDoc:async(r,d)=>{apply(r,d);fire()},
+    writeBatch:()=>{const ops=[];return{set:(r,d,o)=>ops.push(()=>{st[r.c][r.id]=o?.merge?{...st[r.c][r.id],...cp(d)}:cp(d)}),update:(r,d)=>ops.push(()=>apply(r,d)),delete:r=>ops.push(()=>{delete st[r.c][r.id]}),commit:async()=>{ops.forEach(f=>f());fire()}}}};
+  return [{initializeApp:()=>({})},Af,Ff];
+}
+async function check(){
+  const box=$('#chk');box.hidden=false;
+  const T=[['Firebase code (gstatic.com)',()=>import(B+'firebase-app.js')],
+    ['Firebase login (identitytoolkit.googleapis.com)',()=>fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})],
+    ['Firebase database (firestore.googleapis.com)',()=>fetch('https://firestore.googleapis.com/v1/projects/test/databases/(default)/documents/test/test')]];
+  box.innerHTML='<b>Work network check</b><ul id="chkl"></ul>';
+  let bad=0;
+  for(const [n,f] of T){const li=document.createElement('li');li.textContent='Checking '+n+'…';$('#chkl').appendChild(li);
+    try{await Promise.race([f(),new Promise((_,r)=>setTimeout(r,8000))]);li.textContent='✓ '+n+': reachable'}catch(_){bad++;li.textContent='✗ '+n+': blocked';li.style.color='#c0262d'}}
+  const p=document.createElement('p');p.style.margin='8px 0 0';p.textContent=bad?`${bad} of 3 blocked. The live version won't work on this network.`:'All clear. The live version will work on this network.';box.appendChild(p);
+}
+const [{initializeApp},A,F]=DEMO?fakeFirebase():await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+if(DEMO){check();$('#dm').hidden=false;$('#dm2').hidden=false;$('#seedw').hidden=false}
+const app=initializeApp(C.firebase);
+const auth=A.getAuth(app);
+let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.getFirestore(app)}
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ADM=(C.admins||[]).map(e=>e.toLowerCase());
+let TEAM=C.team||[];
+let ALIAS=C.aliases||{};
+const fixName=n=>ALIAS[n]||n;
+const M=[['a','Asked','asked'],['r','Referrals','referrals'],['q','Quoted','quoted'],['s','Sold','sold']];
+// Daily goals per person (set in config). Month/year goals = daily goal x weekdays so far.
+const mkG=gc=>({a:+gc?.asked||4,r:+gc?.referrals||2,q:+gc?.quoted||1,s:+gc?.soldPerWeek||2});
+let G=mkG(C.goals);
+// Team, goals and admins live in the database (cfg/settings); the built-in config is only the starting point.
+function applySettings(d){G=mkG(d.goals||C.goals);TEAM=d.team?.length?d.team:(C.team||[]);ALIAS=d.aliases||C.aliases||{};ADM=(d.admins||C.admins||[]).map(e=>String(e).toLowerCase())}
+const wdays=p=>{if(p==='day')return 1;const n=new Date(),d=p==='month'?new Date(n.getFullYear(),n.getMonth(),1):new Date(n.getFullYear(),0,1);let c=0;for(;d<=n;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)c++}return Math.max(1,c)};
+// Sales are a weekly goal: no daily sales goal; month/year = weekly goal x weeks so far (weekdays/5, rounded up)
+const goal=(p,x)=>x==='s'?(p==='day'?0:Math.ceil(wdays(p)*G.s/5)):G[x]*wdays(p);
+const hits=(o,p)=>M.filter(([x])=>goal(p,x)&&o[x]>=goal(p,x)).length;
+const ngoals=p=>M.filter(([x])=>goal(p,x)).length;
+const val=(id,p,x)=>x==='s'&&p==='day'?weekSold(id):tally(id,p)[x];
+const gv=(p,x)=>x==='s'&&p==='day'?G.s:goal(p,x);
+const nHit=(id,p)=>M.filter(([x])=>val(id,p,x)>=gv(p,x)).length;
+const weekSold=id=>{const t=S.users[id]?.t||{},d=new Date();let n=0;for(let i=0;i<7;i++){n+=+t[keys(+d).day]?.s||0;if(d.getDay()===1)break;d.setDate(d.getDate()-1)}return n};
+const CARS=['#d0202e','#1f5bd8','#f2a900','#0e8f86','#6b3fd1','#f06f1f','#e0e0e0','#4a4a4a'];
+const S={me:null,admin:false,users:{},asks:[],per:'day',met:'a',pf:'open',who:'me',q:'',live:false,tab:'log',sel:null};
+const unsubs=[];
+const blank=()=>({cust:'',note:'',refs:[{n:'',p:'',q:false}]});
+let form=blank();
+try{form=JSON.parse(sessionStorage.getItem('rs-form'))||form}catch(_){}
+try{const p=localStorage.getItem('rs-per2');if(['day','month','year'].includes(p))S.per=p;const m=localStorage.getItem('rs-met');if(m)S.met=m;const w=localStorage.getItem('rs-who');if(w)S.who=w}catch(_){}
+const keep=()=>{try{sessionStorage.setItem('rs-form',JSON.stringify(form))}catch(_){}};
+const digits=p=>String(p||'').replace(/\D/g,'');
+const fmtP=p=>{const d=digits(p);const t=d.length===11&&d[0]==='1'?d.slice(1):d;return t.length===10?`(${t.slice(0,3)}) ${t.slice(3,6)}-${t.slice(6)}`:String(p||'')};
+const nameOf=id=>String(id).startsWith('team:')?id.slice(5):fixName(S.users[id]?.name||'')||'Teammate';
+const first=id=>nameOf(id).split(' ')[0];
+const nm=id=>nameOf(id)+(id===S.me?' (you)':'');
+const pad=n=>String(n).padStart(2,'0');
+const keys=t=>{const d=new Date(t),y=d.getFullYear(),m=pad(d.getMonth()+1),dd=pad(d.getDate());return{year:'y'+y,month:'m'+y+m,day:'d'+y+m+dd}};
+const tally=(id,p)=>{const t=S.users[id]?.t?.[keys(Date.now())[p]]||{};return{a:+t.a||0,r:+t.r||0,q:+t.q||0,s:+t.s||0}};
+const daysAgo=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return +d};
+const yearStart=()=>+new Date(new Date().getFullYear(),0,1);
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function bumps(list){const o={};for(const[t,f,n]of list){if(!t||!n)continue;for(const k of Object.values(keys(t))){const p=`t.${k}.${f}`;o[p]=(o[p]||0)+n}}const u={};for(const[p,n]of Object.entries(o))if(n)u[p]=F.increment(n);return u}
+const askBumps=(x,sign)=>{const l=[[x.at,'a',sign],[x.at,'r',sign*(x.refs||[]).length]];for(const f of x.refs||[]){if(f.q)l.push([f.qAt||x.at,'q',sign]);if(f.s)l.push([f.sAt||x.at,'s',sign])}return bumps(l)};
+
+/* ---------- fun: ranks, badges, cars ---------- */
+// Rank: driver's license tiers, by referrals this month
+const TIERS=[[0,"Learner's permit"],[5,'Licensed driver'],[15,'Safe driver discount'],[30,'Preferred driver'],[50,'Accident-free legend']];
+const tierOf=id=>{const r=tally(id,'month').r;let t=TIERS[0][1];for(const[min,n]of TIERS)if(r>=min)t=n;return t};
+// Streak: weekdays in a row with at least one ask (weekends don't break it)
+function streak(id){const t=S.users[id]?.t||{},d=new Date();d.setHours(12,0,0,0);let n=0,first=true;
+  for(let i=0;i<400;i++){const wd=d.getDay();if(wd!==0&&wd!==6){const has=(+t[keys(+d).day]?.a||0)>0;if(has)n++;else if(!first)break;first=false}d.setDate(d.getDate()-1)}return n}
+const BADGES=[
+  ['Bundle','3 or more referrals from one ask (last 90 days)',id=>S.asks.some(x=>x.by===id&&(x.refs||[]).length>=3)],
+  ['Full coverage','Asked, got a referral and quoted, all today',id=>{const o=tally(id,'day');return o.a&&o.r&&o.q}],
+  ['Closer','Sold at least one referral this month',id=>tally(id,'month').s>0],
+  ['Quote machine','10 or more quotes this month',id=>tally(id,'month').q>=10],
+  ['Perfect day','All 4 goals hit today (sales count for the week)',id=>nHit(id,'day')===4],
+  ['No-claims streak','Asked on 3+ weekdays in a row',id=>streak(id)>=3],
+];
+const badgesOf=id=>BADGES.filter(b=>b[2](id)).map(b=>b[0]==='No-claims streak'?`${streak(id)}-day streak`:b[0]);
+const badgeHTML=l=>l.map(b=>`<span class="badge"><i></i>${esc(b)}</span>`).join('');
+const colorOf=id=>{const i=TEAM.indexOf(nameOf(id));return CARS[(i<0?6:i)%CARS.length]};
+const car=c=>`<svg viewBox="0 0 72 30" aria-hidden="true"><path d="M6 20 L10 12 Q12 9 16 9 L42 9 Q46 9 49 12 L55 17 L64 18 Q69 19 69 23 L69 24 L3 24 L3 22 Q3 20 6 20Z" fill="${c}"/><path d="M17 11 L28 11 L28 17 L12 17 L14 13 Q15 11 17 11Z M31 11 L41 11 Q44 11 46 13 L50 17 L31 17Z" fill="#cfe6ff" opacity=".9"/><rect x="3" y="21" width="66" height="2" fill="rgba(0,0,0,.25)"/><circle cx="17" cy="24" r="5.5" fill="#111"/><circle cx="17" cy="24" r="2.3" fill="#bbb"/><circle cx="55" cy="24" r="5.5" fill="#111"/><circle cx="55" cy="24" r="2.3" fill="#bbb"/><rect x="65" y="19" width="4" height="2.5" rx="1" fill="#ffd54a"/></svg>`;
+
+/* ---------- auth ---------- */
+const AERR={'auth/invalid-credential':'That email and password don\'t match.','auth/wrong-password':'That email and password don\'t match.','auth/user-not-found':'No account with that email. Ask your manager to add you.','auth/too-many-requests':'Too many tries. Wait a minute and try again.','auth/invalid-email':'That email doesn\'t look right.','auth/network-request-failed':'Can\'t reach the server. Check your connection.'};
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#le').textContent='';const b=$('#lb1');b.disabled=true;
+  try{await A.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(err){$('#le').textContent=AERR[err.code]||'Couldn\'t sign in. Try again.'}finally{b.disabled=false}});
+$('#fp').addEventListener('click',async()=>{const em=$('#em').value.trim();if(!em){$('#le').textContent='Type your email above first.';$('#em').focus();return}
+  try{await A.sendPasswordResetEmail(auth,em);$('#le').textContent='Check your inbox (and junk folder) for a link to set your password.'}catch(err){$('#le').textContent=AERR[err.code]||'Couldn\'t send the email.'}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-out]'))A.signOut(auth)});
+
+A.onAuthStateChanged(auth,u=>{
+  unsubs.splice(0).forEach(f=>f());S.asks=[];S.users={};S.live=false;
+  if(!u){S.me=null;show('gLogin');return}
+  S.me=u.uid;S.email=(u.email||'').toLowerCase();S.admin=DEMO||ADM.includes(S.email);
+  show('gLoad');
+  unsubs.push(F.onSnapshot(F.doc(db,'cfg','settings'),s=>{
+    const d=s.exists()?s.data():null;S.cfg=d||{};applySettings(S.cfg);S.admin=DEMO||ADM.includes(S.email);
+    // First run: the admin's copy saves the starting team and goals to the database
+    if(!d&&!DEMO&&(C.admins||[]).map(e=>e.toLowerCase()).includes(S.email)&&C.team?.length)
+      F.setDoc(F.doc(db,'cfg','settings'),{team:C.team,aliases:C.aliases||{},admins:C.admins,goals:C.goals||{asked:4,referrals:2,quoted:1,soldPerWeek:2}},{merge:true}).catch(()=>{});
+    $('#gear').hidden=!S.admin;
+    if(!$('#gName').hidden)drawNames();
+    if($('#setd').open)drawSettings(false);
+    checkUpdate();render();
+  },()=>{}));
+  const tm=setTimeout(()=>{if(!S.live)setSt(false,'Can\'t reach the board yet')},10000);
+  unsubs.push(F.onSnapshot(F.collection(db,'users'),s=>{
+    S.users={};s.forEach(d=>S.users[d.id]=d.data());
+    const mine=S.users[S.me]?.name;
+    if(!mine){drawNames();show('gName');return}
+    if(ALIAS[mine])F.updateDoc(F.doc(db,'users',S.me),{name:ALIAS[mine]}).catch(()=>{});
+    $('#who1').textContent=fixName(mine);
+    if($('#app').hidden){show('app');drawForm();go(tabFromHash(),false)}
+    render();
+  },err=>{clearTimeout(tm);if(err.code==='permission-denied'){$('#le').textContent='Your account isn\'t allowed on this board.';A.signOut(auth)}else setSt(false,'Connection lost. Reload the page.')}));
+  unsubs.push(F.onSnapshot(F.query(F.collection(db,'asks'),F.where('at','>=',daysAgo(90))),{includeMetadataChanges:true},s=>{
+    S.asks=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(!s.metadata.fromCache&&!S.live){S.live=true;clearTimeout(tm);setSt(true,'Live')}
+    render();
+  },()=>{clearTimeout(tm);setSt(false,'Connection lost. Reload the page.')}));
+});
+function drawNames(){
+  const taken=new Set(Object.entries(S.users).filter(([id,u])=>id!==S.me&&u.name).map(([,u])=>fixName(u.name)));
+  if(!TEAM.length){$('#nl').innerHTML='<p>Loading the team list…</p>';return}
+  $('#nl').innerHTML=TEAM.map((n,i)=>`<button type="button" data-n="${i}" ${taken.has(n)?'disabled':''}>${esc(n)}${taken.has(n)?' · taken':''}</button>`).join('');
+}
+$('#nl').addEventListener('click',async e=>{const b=e.target.closest('[data-n]');if(!b)return;
+  try{await F.setDoc(F.doc(db,'users',S.me),{name:TEAM[+b.dataset.n],email:auth.currentUser?.email||'',t:{}})}catch(_){$('#ne').textContent='Couldn\'t save. Try again.'}});
+
+/* ---------- settings (admin) + updates ---------- */
+const fmtWhen=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function drawSettings(fill=true){
+  if(fill){$('#sg-a').value=G.a;$('#sg-r').value=G.r;$('#sg-q').value=G.q;$('#sg-s').value=G.s;$('#steam').value=TEAM.join('\n')}
+  const c=S.cfg||{},web=/^https?:/.test(location.protocol)&&!DEMO;
+  $('#supd').innerHTML=`<b>App updates</b>
+    Team computers are on: ${c.appGen?`update #${c.appGen}, sent ${esc(fmtWhen(c.appAt))}`:'the copy that was emailed'}.<br>
+    This page is the version from ${esc(fmtWhen(APP_BUILT*1000))||'(test mode)'}.
+    ${web?`<button type="button" class="pri" id="spub" style="margin-top:12px">Send this version to the team computers</button>`
+      :`<p style="margin:8px 0 0">${DEMO?'Sending updates works on the real version, not in this preview.':'To send an update, open your GitHub link on your phone and use this button there.'}</p>`}
+    ${web&&c.appGen>1?`<button type="button" class="ghost" id="sback">Go back to the version before that</button>`:''}`;
+}
+$('#gear').addEventListener('click',()=>{drawSettings();$('#setd').showModal()});
+$('#sclose').addEventListener('click',()=>$('#setd').close());
+$('#ssave').addEventListener('click',async()=>{
+  const n=id=>Math.max(1,Math.round(+$(id).value||0));
+  const team=[...new Set($('#steam').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(!team.length){toast('Add at least one name.');return}
+  try{await F.setDoc(F.doc(db,'cfg','settings'),{goals:{asked:n('#sg-a'),referrals:n('#sg-r'),quoted:n('#sg-q'),soldPerWeek:n('#sg-s')},team},{merge:true});$('#setd').close();toast('Saved. Everyone sees the new settings now.')}
+  catch(err){fail(err)}});
+$('#supd').addEventListener('click',async e=>{const b=e.target.closest('#spub,#sback');if(!b)return;b.disabled=true;
   try{
-    const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-    const app=initializeApp(cfg),auth=A.getAuth(app);
-    await A.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);
-    const s=await F.getDocs(F.collection(F.getFirestore(app),'users'));
-    r.innerHTML=`<span class="ok">✓ Signed in and reached the team board (${s.size} teammate${s.size===1?'':'s'} set up so far).</span> This link will work for the real app.`;
-    await A.signOut(auth);
-  }catch(err){const c=err?.code||'';
-    r.innerHTML='<span class="bad">✗ '+(c.includes('invalid-credential')||c.includes('wrong-password')?'Email and password don\'t match. If you never set a password, use the one your manager gave you.':c.includes('network')?'Couldn\'t reach the server from this network.':'Didn\'t work: '+(c||err?.message||'unknown error'))+'</span>'}
-  finally{b.disabled=false}});
+    let html,built;
+    if(b.id==='sback'){const p=await F.getDoc(F.doc(db,'cfg','appPrev'));if(!p.exists())throw new Error('none');({html,built}=p.data())}
+    else{html=await (await fetch(location.href.split('#')[0],{cache:'no-store'})).text();built=APP_BUILT}
+    if(!html.includes('id="appjs"')||!html.includes('id="rsroot"'))throw new Error('bad');
+    const cur=await F.getDoc(F.doc(db,'cfg','app')),gen=(S.cfg?.appGen||0)+1,bt=F.writeBatch(db);
+    if(cur.exists())bt.set(F.doc(db,'cfg','appPrev'),cur.data());
+    bt.set(F.doc(db,'cfg','app'),{html,built,gen,at:Date.now()});
+    bt.set(F.doc(db,'cfg','settings'),{appGen:gen,appAt:Date.now()},{merge:true});
+    await bt.commit();
+    toast(b.id==='sback'?'Done. Team computers go back the next time they open the scoreboard.':'Sent. Team computers update the next time they open the scoreboard.');
+  }catch(err){toast(err?.code==='permission-denied'?'Only the admin can send updates.':'Couldn\'t send the update. Try again.')}finally{b.disabled=false}});
+// A copy opened from a file picks up the version the admin sent
+async function checkUpdate(){
+  const g=S.cfg?.appGen;if(DEMO||location.protocol!=='file:'||!g||g===window.__RS_GEN||S.updating)return;
+  try{if(String(g)===localStorage.getItem('rs-app-bad'))return}catch(_){return}
+  S.updating=true;
+  try{const d=await F.getDoc(F.doc(db,'cfg','app'));const a=d.exists()?d.data():null;if(!a?.html||a.gen!==g){S.updating=false;return}
+    localStorage.setItem('rs-app',JSON.stringify({gen:a.gen,html:a.html}));
+    if(form.cust||form.note||form.refs.some(f=>f.n||f.p))toast('An update is ready. It loads the next time you open the scoreboard.');
+    else{toast('Updating to the newest version…');setTimeout(()=>location.reload(),1200)}
+  }catch(_){S.updating=false}}
+
+/* ---------- tabs ---------- */
+const TABS=['log','pipeline','leaderboard'];
+const tabFromHash=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:'log'};
+function go(t,push=true){S.tab=t;for(const x of TABS)$('#t-'+x).hidden=x!==t;
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  if(push&&location.hash.slice(1)!==t){try{history.replaceState(null,'','#'+t)}catch(_){location.hash=t}}
+  scrollTo(0,0);render()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
+addEventListener('hashchange',()=>{const t=tabFromHash();if(t!==S.tab)go(t,false)});
+
+/* ---------- log form ---------- */
+function drawForm(){
+  $('#cust').value=form.cust;$('#note').value=form.note;
+  $('#refs').innerHTML=form.refs.map((f,i)=>`<div class="rr" data-i="${i}">
+    <input data-k="n" id="rn${i}" placeholder="Referral name" autocomplete="off" aria-label="Referral ${i+1} name" value="${esc(f.n)}">
+    <input data-k="p" id="rp${i}" class="ph" placeholder="Phone" inputmode="tel" autocomplete="off" aria-label="Referral ${i+1} phone" value="${esc(f.p)}">
+    <label class="ck"><input type="checkbox" data-k="q" id="rq${i}" ${f.q?'checked':''}>Quoted</label>
+    <button type="button" class="x" data-rm="${i}" aria-label="Remove referral ${i+1}">×</button></div>`).join('');
+}
+$('#f').addEventListener('input',e=>{const t=e.target;if(t.id==='cust')form.cust=t.value;else if(t.id==='note')form.note=t.value;else{const r=t.closest('.rr');if(r)form.refs[+r.dataset.i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value}keep()});
+$('#f').addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){form.refs[+t.closest('.rr').dataset.i].q=t.checked;keep()}});
+$('#refs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;form.refs.splice(+b.dataset.rm,1);if(!form.refs.length)form.refs.push({n:'',p:'',q:false});drawForm();keep()});
+$('#add').addEventListener('click',()=>{form.refs.push({n:'',p:'',q:false});drawForm();$('#rn'+(form.refs.length-1)).focus();keep()});
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const cust=form.cust.trim();
+  if(!cust){$('#cust').focus();toast('Add the name of who you asked.');return}
+  const now=Date.now();
+  const refs=form.refs.filter(f=>f.n.trim()||f.p.trim()).map(f=>f.q?{n:f.n.trim(),p:f.p.trim(),q:true,qAt:now,s:false}:{n:f.n.trim(),p:f.p.trim(),q:false,s:false});
+  const x={by:S.me,at:now,cust,note:form.note.trim(),refs};
+  const btn=$('#save');btn.disabled=true;
+  const before=rankOf(S.me,'day','a');
+  try{
+    const b=F.writeBatch(db);
+    b.set(F.doc(F.collection(db,'asks')),x);
+    b.update(F.doc(db,'users',S.me),askBumps(x,1));
+    await b.commit();
+    form=blank();drawForm();keep();
+    const after=rankOf(S.me,'day','a');
+    const pass=after&&before&&after<before?` You passed into #${after} today.`:'';
+    toast((refs.length?`Logged: 1 ask, ${refs.length} referral${refs.length>1?'s':''}.`:'Ask logged.')+pass);
+    boom(refs.length?40:16);
+  }catch(err){fail(err)}finally{btn.disabled=false}
+});
+function fail(err){toast(err?.code==='permission-denied'?'Not saved: you can only change your own entries.':'Not saved. Check your connection and try again.')}
+
+/* ---------- toast + confetti ---------- */
+let tT,undoFn=null;
+function toast(msg,undo){$('#tt').textContent=msg;undoFn=undo||null;$('#tu').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3600)}
+$('#tu').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f&&f()});
+function boom(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#d0202e','#ffffff','#0b0b0b','#f4a3a8','#8f1018'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%cs.length];s.style.animationDelay=Math.random()*.4+'s';s.style.borderRadius=i%3?'2px':'50%';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+
+/* ---------- render ---------- */
+const PL={day:'today',month:'this month',year:'this year'};
+function setSt(on,txt){const s=$('#st');s.classList.toggle('on',on);s.lastElementChild.textContent=txt}
+// Everyone on the team shows, even before they sign in (as 'team:<name>' with zeros)
+const people=()=>{const ids=Object.keys(S.users).filter(id=>S.users[id]?.name);const have=new Set(ids.map(nameOf));for(const n of TEAM)if(!have.has(n))ids.push('team:'+n);return ids};
+function standings(p,k){const rows=people().map(id=>({id,...tally(id,p)})).sort((x,y)=>y[k]-x[k]||y.a-x.a||nameOf(x.id).localeCompare(nameOf(y.id)));let rank=0,prev=null;rows.forEach((r,i)=>{if(r[k]!==prev){rank=i+1;prev=r[k]}r.rank=rank});return rows}
+const rankOf=(id,p,k)=>standings(p,k).find(r=>r.id===id)?.rank;
+let lastHit=null,ghT;
+function goalCheck(){if(!S.me||!S.users[S.me])return;const d={...tally(S.me,'day'),s:weekSold(S.me)},k=keys(Date.now()).day,h=M.filter(([x])=>d[x]>=G[x]).map(m=>m[0]);
+  if(lastHit&&lastHit.k===k){const nw=h.filter(x=>!lastHit.h.includes(x));if(nw.length){const g=$('#gh');const pd=h.length===4;g.textContent=pd?'Perfect day! All 4 goals hit.':nw.includes('s')?'Weekly sales goal hit ✓':`Daily goal hit: ${nw.map(x=>M.find(m=>m[0]===x)[1]).join(' + ')} ✓`;g.classList.add('on');clearTimeout(ghT);ghT=setTimeout(()=>g.classList.remove('on'),3500);boom(pd||nw.includes('s')?120:50)}}
+  lastHit={k,h}}
+function render(){goalCheck();if($('#app').hidden)return;
+  const open=S.asks.filter(x=>x.by===S.me).reduce((s,x)=>s+(x.refs||[]).filter(f=>!f.q).length,0);
+  $('#ctp').textContent=open?`(${open})`:'';
+  if(S.tab==='log')renderLog();else if(S.tab==='pipeline')renderPL();else renderBoard()}
+function renderLog(){
+  const me=tally(S.me,'day');
+  const mw={...me,s:weekSold(S.me)};
+  $('#myday').innerHTML=M.map(([k,l])=>{const g=G[k],v=mw[k],ok=v>=g;return `<div class="${ok?'hit':''}"><b>${v}<small>/${g}</small></b><span>${k==='s'?'Sold this week':l}</span><i class="gb"><i style="width:${Math.min(100,v/g*100)}%"></i></i></div>`}).join('');
+  const hn=nHit(S.me,'day');
+  const open=S.asks.filter(x=>x.by===S.me).reduce((s,x)=>s+(x.refs||[]).filter(f=>!f.q).length,0);
+  const rk=rankOf(S.me,'day','a'),n=people().length,st=streak(S.me),bd=badgesOf(S.me);
+  $('#me').innerHTML=`<div style="font-weight:700;margin-bottom:10px">${hn===4?'Perfect day: all 4 goals hit.':`${hn} of 4 goals hit today`}</div>
+   <div style="font-size:14px;color:var(--mut)">Your standing today</div>
+   <div class="num" style="font-size:40px">#${rk||'–'} <span style="font-size:18px;font-weight:500">of ${n} in asks</span></div>
+   <div style="font-weight:600;margin-top:4px">${esc(tierOf(S.me))}${st?` · ${st}-day streak`:''}</div>
+   ${bd.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${badgeHTML(bd)}</div>`:''}
+   <p>${open?`<b>${open}</b> referral${open>1?'s':''} waiting on a quote in your pipeline.`:'Nothing waiting on a quote.'}</p>`;
+}
+function renderBoard(){
+  const p=S.per,ppl=people(),now=new Date();
+  $('#gt').textContent={day:"Today's goals",month:now.toLocaleString(undefined,{month:'long'})+' goals so far',year:now.getFullYear()+' goals so far'}[p];
+  const U={a:['ask','asks'],r:['referral','referrals'],q:['quote','quotes'],s:['sale','sales']};
+  $('#g4').innerHTML=M.map(([x])=>{const g=gv(p,x),n=ppl.filter(id=>val(id,p,x)>=g).length;
+    const when=p==='day'?(x==='s'?'this week':'today'):'by today';
+    return `<div><b>${g}</b><span>${U[x][g===1?0:1]} ${when}</span><small>${n} of ${ppl.length} hit it</small></div>`}).join('');
+  $('#gnote').textContent=p==='day'?`Each person: ${G.a} asks, ${G.r} referrals and ${G.q} quote${G.q>1?'s':''} a day, plus ${G.s} sales a week (resets Monday).`
+    :`Goal so far = the daily goal for each weekday ${p==='month'?'this month':'this year'} up to today (${wdays(p)} days), and ${G.s} sales a week.`;
+  // goal board
+  const rows=ppl.map(id=>{const v={};let pr=0;for(const[x]of M){v[x]=val(id,p,x);pr+=Math.min(v[x]/gv(p,x),3)}return{id,v,h:nHit(id,p),pr}})
+    .sort((a,b)=>b.h-a.h||b.pr-a.pr||nameOf(a.id).localeCompare(nameOf(b.id)));
+  let rank=0,prev='';rows.forEach((r,i)=>{const sig=r.h+'|'+r.pr.toFixed(4);if(sig!==prev){rank=i+1;prev=sig}r.rank=rank});
+  $('#gb').innerHTML=rows.map(r=>{const ghost=String(r.id).startsWith('team:'),all=r.h===4;
+    return `<article class="pc r${r.rank}${r.id===S.me?' you':''}${all?' all':''}${ghost?' ghost':''}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${S.sel===r.id}">
+      <div class="ph"><span class="rk">${r.rank}</span><div class="who"><span class="nm">${esc(nm(r.id))}</span><span class="tier">${ghost?'Not signed in yet':esc(tierOf(r.id))}${!ghost&&streak(r.id)?` · ${streak(r.id)}-day streak`:''}</span></div>
+      <div class="hc"><b>${r.h}/4</b><span>${all?'All goals':'goals hit'}</span></div></div>
+      <div class="ms">${M.map(([x,l])=>{const g=gv(p,x),v=r.v[x],ok=v>=g;
+        return `<div class="m${ok?' ok':''}"><span>${l}${x==='s'&&p==='day'?' (wk)':''}${ok?' ✓':''}</span><b>${v}<small>/${g}</small></b><i class="gb"><i style="width:${Math.min(100,v/g*100)}%"></i></i></div>`}).join('')}</div>
+      ${S.sel===r.id?detail(r.id):''}</article>`}).join('');
+  // team totals
+  const t={a:0,r:0,q:0,s:0};for(const id of ppl){const o=tally(id,p);for(const x in t)t[x]+=o[x]}
+  $('#tl').textContent='Team totals '+PL[p];
+  const rate=(n,d)=>d?Math.round(n/d*100)+'%':'–';
+  const sub={a:'&nbsp;',r:`${rate(t.r,t.a)} of asks`,q:`${rate(t.q,t.r)} of referrals`,s:`${rate(t.s,t.q)} of quotes`};
+  $('#tk').innerHTML=M.map(([x,l])=>`<div><b>${t[x]}</b><span>${l}</span><small>${sub[x]}</small></div>`).join('');
+  $('#legend').innerHTML=`<div><b>Goals (each person)</b>${M.map(([x,l])=>`${l}: ${G[x]} a ${x==='s'?'week':'day'}`).join('<br>')}<br><small>Month and year goals add up the daily goal for each weekday so far.</small></div><div><b>Ranks (referrals this month)</b>${TIERS.map(([n,l])=>`${esc(l)}: ${n}+`).join('<br>')}</div>`+BADGES.map(([n,d])=>`<div><b>${esc(n)}</b>${esc(d)}</div>`).join('');
+  renderFeed();
+}
+function detail(id){const P=[['day','Today'],['month','Month'],['year','Year']],b=String(id).startsWith('team:')?[]:badgesOf(id);
+  return `<div class="dt"><table><thead><tr><th></th>${P.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${M.map(([x,l])=>`<tr><td>${l}</td>${P.map(([q])=>{const v=tally(id,q)[x],ok=(x!=='s'||q!=='day')&&v>=gv(q,x);return `<td><b>${v}</b>${ok?' ✓':''}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+  ${b.length?`<div class="bd">${badgeHTML(b)}</div>`:''}</div>`}
+const pick=e=>{const c=e.target.closest('.pc[data-id]');if(!c||e.target.closest('.dt'))return;const id=c.dataset.id;S.sel=S.sel===id?null:id;renderBoard()};
+document.addEventListener('click',pick);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pc[data-id]')){e.preventDefault();pick(e)}});
+let plRows=[];
+function renderPL(){
+  const q=S.q.toLowerCase(),qd=digits(S.q);
+  const all=[];for(const x of S.asks)(x.refs||[]).forEach((f,i)=>all.push({rep:x.by,ask:x.id,i,cust:x.cust,at:x.at,note:x.note,...f}));
+  all.sort((a,b)=>b.at-a.at);
+  plRows=all.filter(r=>(S.who==='all'||r.rep===S.me)&&(S.pf==='all'||(S.pf==='open'&&!r.q)||(S.pf==='quoted'&&r.q&&!r.s)||(S.pf==='sold'&&r.s))&&(!q||(r.n||'').toLowerCase().includes(q)||(r.cust||'').toLowerCase().includes(q)||(qd&&digits(r.p).includes(qd))));
+  const can=r=>r.rep===S.me||S.admin;
+  $('#pl').innerHTML=plRows.length?plRows.map((r,k)=>`<article class="ref">
+     <span class="tag">${r.s?'Sold':r.q?'Quoted':'Needs a quote'}</span>
+     <h3>${esc(r.n||'No name given')}</h3>
+     ${r.p?`<a href="tel:+1${esc(digits(r.p).slice(-10))}">${esc(fmtP(r.p))}</a>`:'<span class="meta">No phone given</span>'}
+     <span class="meta">From ${esc(r.cust)} · ${esc(ago(r.at))}${S.who==='all'?' · '+esc(nm(r.rep)):''}</span>
+     ${r.note?`<span class="meta">${esc(r.note)}</span>`:''}
+     ${can(r)?`<div class="acts"><button type="button" data-k="${k}" data-t="q" aria-pressed="${!!r.q}">${r.q?'Quoted ✓':'Mark quoted'}</button><button type="button" data-k="${k}" data-t="s" aria-pressed="${!!r.s}">${r.s?'Sold ✓':'Mark sold'}</button></div>`:''}
+   </article>`).join('')
+   :`<div class="empty">${S.pf==='open'?'Nothing waiting on a quote. Go ask someone.':'No referrals here yet.'}</div>`;
+}
+$('#pl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;const r=plRows[+b.dataset.k];if(!r)return;
+  const x=S.asks.find(a=>a.id===r.ask);if(!x)return;
+  const t=b.dataset.t,refs=(x.refs||[]).map(f=>({...f})),f=refs[r.i];if(!f)return;
+  const now=Date.now(),l=[];
+  if(!f[t]){f[t]=true;f[t+'At']=now;l.push([now,t,1]);if(t==='s'&&!f.q){f.q=true;f.qAt=now;l.push([now,'q',1])}}
+  else{l.push([f[t+'At']||x.at,t,-1]);f[t]=false;delete f[t+'At'];if(t==='q'&&f.s){l.push([f.sAt||x.at,'s',-1]);f.s=false;delete f.sAt}}
+  const bt=F.writeBatch(db);
+  bt.update(F.doc(db,'asks',r.ask),{refs});
+  bt.update(F.doc(db,'users',x.by),bumps(l));
+  bt.commit().then(()=>{if(f[t]){toast(t==='q'?'Quote logged.':'Sale logged. Policy bound!');boom(t==='s'?60:30)}},fail);
+});
+let feedRows=[];
+function renderFeed(){
+  const ev=[];
+  for(const x of S.asks){const rf=x.refs||[],id=x.by;ev.push({t:x.at,k:'a',id,x,txt:`<b>${esc(nm(id))}</b> asked ${esc(x.cust)}${rf.length?` and got ${rf.length} referral${rf.length>1?'s':''}`:''}`});for(const f of rf){if(f.q&&f.qAt)ev.push({t:f.qAt,k:'q',txt:`<b>${esc(nm(id))}</b> quoted ${esc(f.n||'a referral')}`});if(f.s&&f.sAt)ev.push({t:f.sAt,k:'s',txt:`<b>${esc(nm(id))}</b> sold ${esc(f.n||'a referral')}`})}}
+  ev.sort((a,b)=>b.t-a.t);feedRows=ev.slice(0,20);
+  $('#feed').innerHTML=feedRows.length?feedRows.map((e,i)=>`<li><span class="dot ${e.k}"></span><span class="tx">${e.txt}<span class="tm">${esc(ago(e.t))}</span></span>${e.k==='a'&&(e.id===S.me||S.admin)?`<button type="button" class="x" data-del="${i}">Remove</button>`:''}</li>`).join('')
+   :`<li class="empty" style="display:block">Activity shows up here as the team logs it.</li>`;
+}
+$('#feed').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;const ev=feedRows[+b.dataset.del];if(!ev)return;
+  const {id,...data}=ev.x,ref=F.doc(db,'asks',id),uref=F.doc(db,'users',data.by);
+  const bt=F.writeBatch(db);bt.delete(ref);bt.update(uref,askBumps(data,-1));
+  bt.commit().then(()=>toast('Ask removed.',()=>{const r=F.writeBatch(db);r.set(ref,data);r.update(uref,askBumps(data,1));r.commit().catch(fail)}),fail);
+});
+
+/* ---------- controls ---------- */
+function press(sel,attr,val){document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+$('#per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.per=b.dataset.p;press('#per','p',S.per);save('rs-per2',S.per);render()});
+$('#pf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pf=b.dataset.f;press('#pf','f',S.pf);renderPL()});
+$('#who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.who=b.dataset.w;press('#who','w',S.who);save('rs-who',S.who);renderPL()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderPL()});
+press('#per','p',S.per);press('#who','w',S.who);
+const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const dstr=t=>t?new Date(t).toLocaleDateString():'';
+$('#csv').addEventListener('click',async()=>{
+  let asks;try{const s=await F.getDocs(F.query(F.collection(db,'asks'),F.where('at','>=',yearStart())));asks=s.docs.map(d=>({id:d.id,...d.data()}))}catch(_){toast('Couldn\'t load the data. Try again.');return}
+  const rows=[['Asked on','Rep','Customer asked','Referral','Phone','Quoted','Quoted on','Sold','Sold on','Note']];
+  for(const x of asks.sort((a,b)=>a.at-b.at)){const rf=x.refs||[],r=nameOf(x.by);if(!rf.length)rows.push([dstr(x.at),r,x.cust,'','','','','','',x.note]);for(const f of rf)rows.push([dstr(x.at),r,x.cust,f.n,fmtP(f.p),f.q?'yes':'no',dstr(f.qAt),f.s?'yes':'no',dstr(f.sAt),x.note])}
+  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download=`referrals-${new Date().getFullYear()}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+setInterval(()=>{if(!$('#app').hidden)render()},60000);
+$('#seed').addEventListener('click',async()=>{
+  const k=keys(Date.now()),T=(a,r,q,s,f)=>({[k.day]:{a,r,q,s},[k.month]:{a:a*f,r:r*f,q:q*f,s:Math.ceil(s*f/2)},[k.year]:{a:a*f*9,r:r*f*9,q:q*f*9,s:s*f*4}});
+  const sample=[[6,4,2,1,6],[9,5,3,0,6],[3,1,0,0,8],[5,3,1,0,6],[2,2,1,1,9]];
+  let i=0;for(const n of TEAM){if(Object.values(S.users).some(u=>fixName(u.name)===n))continue;const v=sample[i++%sample.length];
+    await F.setDoc(F.doc(db,'users','sample-'+i),{name:n,t:T(...v)})}
+  toast('Sample teammates added. They exist only in this preview.');
+});
+</script>
+<script>
+/* Loader. A copy opened from a file uses the newest version the admin sent through the database, if there is one. */
+(function(){
+  var K='rs-app',c=null,bad=null,js=document.getElementById('appjs').textContent;
+  try{if(location.hash==='#reset'){localStorage.removeItem(K);localStorage.removeItem('rs-app-bad')}c=JSON.parse(localStorage.getItem(K)||'null');bad=localStorage.getItem('rs-app-bad')}catch(e){}
+  window.__RS_GEN=0;
+  if(c&&c.html&&location.protocol==='file:'&&String(c.gen)!==bad){
+    try{
+      var d=new DOMParser().parseFromString(c.html,'text/html'),j=d.getElementById('appjs'),r=d.getElementById('rsroot');
+      if(!j||!r)throw 0;
+      var fail=function(){if(window.__rsParsed)return;try{localStorage.setItem('rs-app-bad',String(c.gen));localStorage.removeItem(K)}catch(e){}location.reload()};
+      document.querySelectorAll('head style').forEach(function(x){x.remove()});
+      d.querySelectorAll('head style').forEach(function(x){document.head.appendChild(document.importNode(x,true))});
+      document.getElementById('rsroot').innerHTML=r.innerHTML;
+      js=j.textContent;window.__RS_GEN=c.gen;
+      window.addEventListener('error',function(){setTimeout(fail,0)});
+      setTimeout(fail,8000);
+    }catch(e){try{localStorage.setItem('rs-app-bad',String(c.gen));localStorage.removeItem(K)}catch(_){}}
+  }
+  var s=document.createElement('script');s.type='module';s.textContent=js;document.body.appendChild(s);
+})();
 </script>
 </body>
 </html>
