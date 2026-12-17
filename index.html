@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referral scoreboard: link test</title>
+<style>
+:root{--red:#d0202e;--ink:#111;--mut:#5d5d63;--soft:#f3f3f4;--line:#dcdce0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--red);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:22px}
+main{max-width:560px;margin:0 auto;padding:20px}
+.card{background:var(--soft);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:17px}
+ul{margin:0;padding-left:20px}
+li{margin:4px 0}
+.ok{color:#137a3a;font-weight:600}.bad{color:var(--red);font-weight:600}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+button{margin-top:14px;width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+#res{margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>Referral scoreboard: link test</h1></header>
+<main>
+  <div class="card"><h2 class="ok">✓ This page opened</h2>If you can read this on your work computer, the network allows this link.</div>
+  <div class="card"><h2>Network check</h2><ul id="chk"></ul><p id="sum" style="margin:8px 0 0"></p></div>
+  <div class="card">
+    <h2>Sign-in check</h2>
+    <form id="f">
+      <label for="em">Work email</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <button id="b">Test sign-in</button>
+    </form>
+    <div id="res" role="status" aria-live="polite"></div>
+  </div>
+</main>
+<script type="module">
+const B='https://www.gstatic.com/firebasejs/10.12.2/';
+const cfg={apiKey:"AIzaSyCo5sj0qi_QNgCF-8JwuWrZ7PSVkrpFPlA",authDomain:"referral-db439.firebaseapp.com",projectId:"referral-db439",appId:"1:126559519593:web:d4b36fa1313871878c33f8"};
+const $=s=>document.querySelector(s);
+const T=[['Firebase code (gstatic.com)',()=>import(B+'firebase-app.js')],
+  ['Firebase login (identitytoolkit.googleapis.com)',()=>fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=test',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})],
+  ['Firebase database (firestore.googleapis.com)',()=>fetch('https://firestore.googleapis.com/v1/projects/test/databases/(default)/documents/test/test')]];
+let bad=0;
+for(const[n,f]of T){const li=document.createElement('li');li.textContent='Checking '+n+'…';$('#chk').appendChild(li);
+  try{await Promise.race([f(),new Promise((_,r)=>setTimeout(r,8000))]);li.innerHTML='<span class="ok">✓</span> '+n}catch(_){bad++;li.innerHTML='<span class="bad">✗</span> '+n+': blocked'}}
+$('#sum').innerHTML=bad?`<span class="bad">${bad} of 3 blocked.</span>`:'<span class="ok">All clear.</span>';
+$('#f').addEventListener('submit',async e=>{e.preventDefault();const r=$('#res'),b=$('#b');b.disabled=true;r.textContent='Signing in…';
+  try{
+    const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=initializeApp(cfg),auth=A.getAuth(app);
+    await A.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);
+    const s=await F.getDocs(F.collection(F.getFirestore(app),'users'));
+    r.innerHTML=`<span class="ok">✓ Signed in and reached the team board (${s.size} teammate${s.size===1?'':'s'} set up so far).</span> This link will work for the real app.`;
+    await A.signOut(auth);
+  }catch(err){const c=err?.code||'';
+    r.innerHTML='<span class="bad">✗ '+(c.includes('invalid-credential')||c.includes('wrong-password')?'Email and password don\'t match. If you never set a password, use the one your manager gave you.':c.includes('network')?'Couldn\'t reach the server from this network.':'Didn\'t work: '+(c||err?.message||'unknown error'))+'</span>'}
+  finally{b.disabled=false}});
+</script>
+</body>
+</html>
