@@ -328,6 +328,7 @@ details.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
   <h1>Which one is you?</h1>
   <p style="margin:0">Pick your name once. It's how you show up on the leaderboard.</p>
   <div class="names" id="nl"></div>
+  <button type="button" class="ghost" id="viewer" style="margin-top:14px">Not on the team list? View only (managers)</button>
   <p class="err" id="ne" role="alert"></p>
   <button type="button" class="lnk" data-out>Sign out</button>
 </div></div>
@@ -464,7 +465,7 @@ window.APP_CONFIG = {
 </script>
 <script type="text/plain" id="appjs">
 window.__rsParsed=1;
-const APP_BUILT=1797606467;
+const APP_BUILT=1797607433;
 const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const $=s=>document.querySelector(s);
 const C=window.APP_CONFIG||{};
@@ -603,9 +604,12 @@ A.onAuthStateChanged(auth,u=>{
   unsubs.push(F.onSnapshot(F.collection(db,'users'),s=>{
     S.users={};s.forEach(d=>S.users[d.id]=d.data());
     const mine=S.users[S.me]?.name;
-    if(!mine){drawNames();show('gName');return}
-    if(ALIAS[mine])F.updateDoc(F.doc(db,'users',S.me),{name:ALIAS[mine]}).catch(()=>{});
-    $('#who1').textContent=fixName(mine);
+    S.viewer=!mine&&!!S.users[S.me]?.viewer;
+    if(!mine&&!S.viewer){drawNames();show('gName');return}
+    if(mine&&ALIAS[mine])F.updateDoc(F.doc(db,'users',S.me),{name:ALIAS[mine]}).catch(()=>{});
+    $('#who1').textContent=S.viewer?'Manager (view only)':fixName(mine);
+    // View-only managers: no Log tab, pipeline always shows the whole team, not on the leaderboard
+    $('#nav [data-tab=log]').hidden=S.viewer;$('#who').hidden=S.viewer;if(S.viewer)S.who='all';
     if($('#app').hidden){show('app');drawForm();go(tabFromHash(),false)}
     render();
   },err=>{clearTimeout(tm);if(err.code==='permission-denied'){$('#le').textContent='Your account isn\'t allowed on this board.';A.signOut(auth)}else setSt(false,'Connection lost. Reload the page.')}));
@@ -667,10 +671,13 @@ async function checkUpdate(){
     else{toast('Updating to the newest version…');setTimeout(()=>location.reload(),1200)}
   }catch(_){S.updating=false}}
 
+$('#viewer').addEventListener('click',async()=>{
+  try{await F.setDoc(F.doc(db,'users',S.me),{viewer:true,email:auth.currentUser?.email||'',t:{}})}catch(_){$('#ne').textContent='Couldn\'t save. Try again.'}});
+
 /* ---------- tabs ---------- */
 const TABS=['log','pipeline','leaderboard'];
 const tabFromHash=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:'log'};
-function go(t,push=true){S.tab=t;for(const x of TABS)$('#t-'+x).hidden=x!==t;
+function go(t,push=true){if(S.viewer&&t==='log')t='leaderboard';S.tab=t;for(const x of TABS)$('#t-'+x).hidden=x!==t;
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   if(push&&location.hash.slice(1)!==t){try{history.replaceState(null,'','#'+t)}catch(_){location.hash=t}}
   scrollTo(0,0);render()}
