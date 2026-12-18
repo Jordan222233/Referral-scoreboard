@@ -174,6 +174,40 @@ ol,ul{list-style:none;margin:0;padding:0}
 .pc .dt th{font-size:12px;color:var(--mut);font-weight:600}
 .pc .dt th,.pc .dt td{padding:5px 4px;text-align:center}.pc .dt td:first-child{text-align:start}
 .pc .dt .bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* podium */
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;max-width:520px;margin:6px auto 26px}
+.pd{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;min-height:0;color:var(--ink);cursor:pointer;position:relative}
+.pd .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:700 22px "Space Grotesk",sans-serif;border:4px solid var(--bg);box-shadow:0 0 0 2px var(--c)}
+.pd.po1 .av{width:78px;height:78px;font-size:26px}
+.pd .cr{position:absolute;top:-22px;width:30px;height:24px;color:#f2b705}
+.pd .pn{font-weight:700;font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd .ps{font-size:13px;color:var(--mut);margin-top:-4px}
+.pd .blk{width:100%;border-radius:12px 12px 4px 4px;background:var(--red);color:#fff;font:700 28px "Space Grotesk",sans-serif;display:grid;place-items:center;margin-top:4px}
+.pd.po1 .blk{height:92px;font-size:36px}.pd.po2 .blk{height:66px;opacity:.85}.pd.po3 .blk{height:48px;opacity:.7}
+/* goal grid */
+.gg{display:grid;gap:6px;max-width:760px}
+.gh,.gr{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(4,46px);gap:5px;align-items:center}
+@media(min-width:640px){.gh,.gr{grid-template-columns:30px minmax(0,1fr) repeat(4,84px);gap:8px}}
+.gh{font-size:11px;font-weight:700;text-align:center;padding:0 10px;line-height:1.2;position:sticky;top:0;background:var(--bg);z-index:1;padding-block:6px}
+.gh small{display:block;font-weight:500;color:var(--mut)}
+.gr{--rb:var(--soft);background:var(--rb);border-radius:16px;padding:8px 10px;cursor:pointer;border:2px solid transparent}
+.gr.you{--rb:light-dark(#fde8ea,#3a1216);border-color:var(--red)}
+.gr.ghost{opacity:.55}
+.gr .rk{font:700 20px "Space Grotesk",sans-serif;text-align:center}
+.gr.r1 .rk{color:#c9a227}.gr.r2 .rk{color:#8d99a6}.gr.r3 .rk{color:#b0703a}
+.gr .nmc{min-width:0}
+.gr .nmc b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .nmc small{display:block;font-size:12px;color:var(--mut)}
+.gr.all .nmc small{color:var(--red);font-weight:700}
+.ring{--p:0;position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;justify-self:center;background:conic-gradient(var(--red) calc(var(--p)*1%),var(--line) 0)}
+.ring>span{width:36px;height:36px;border-radius:50%;background:var(--rb);display:grid;place-items:center;font:700 16px "Space Grotesk",sans-serif}
+.ring.ok,.ring.ok>span{background:var(--red);color:#fff}
+.ring.ok::after{content:"✓";position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;display:grid;place-items:center}
+.gx{margin:-2px 0 6px;padding:4px 14px 12px;background:var(--soft);border-radius:0 0 16px 16px}
+.gx .dt{margin-top:0;border-top:0}
+.gx table{width:100%;border-collapse:collapse;font-size:14px}.gx th{font-size:12px;color:var(--mut);font-weight:600}
+.gx th,.gx td{padding:5px 4px;text-align:center}.gx td:first-child{text-align:start}
+.gx .bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #setd{border:0;border-radius:20px;padding:clamp(18px,4vw,28px);width:min(520px,94vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink)}
 #setd::backdrop{background:rgba(0,0,0,.5)}
 #setd h2{margin:0 0 6px}
@@ -377,9 +411,10 @@ details.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
         <p class="gnote" id="gnote"></p>
       </div>
       <p id="seedw" hidden><button type="button" class="sm" id="seed">Fill in sample teammates (preview only)</button></p>
+      <div class="pod" id="pod" aria-label="Top 3"></div>
       <h2>Goal board</h2>
-      <p class="hint2" style="margin-top:-8px">Ranked by goals hit. A red bar with a ✓ means that goal is hit. Tap a name for details.</p>
-      <div class="gbl" id="gb"></div>
+      <p class="hint2" style="margin-top:-8px">Each ring fills up toward the goal. Solid red with a ✓ means it's hit. Tap a name for details.</p>
+      <div class="gg" id="gb" role="table" aria-label="Goal board"></div>
       <div class="lb2" style="margin-top:28px">
         <div>
           <h2 id="tl">Team totals today</h2>
@@ -429,7 +464,7 @@ window.APP_CONFIG = {
 </script>
 <script type="text/plain" id="appjs">
 window.__rsParsed=1;
-const APP_BUILT=1797547628;
+const APP_BUILT=1797606467;
 const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
 const $=s=>document.querySelector(s);
 const C=window.APP_CONFIG||{};
@@ -726,13 +761,20 @@ function renderBoard(){
   const rows=ppl.map(id=>{const v={};let pr=0;for(const[x]of M){v[x]=val(id,p,x);pr+=Math.min(v[x]/gv(p,x),3)}return{id,v,h:nHit(id,p),pr}})
     .sort((a,b)=>b.h-a.h||b.pr-a.pr||nameOf(a.id).localeCompare(nameOf(b.id)));
   let rank=0,prev='';rows.forEach((r,i)=>{const sig=r.h+'|'+r.pr.toFixed(4);if(sig!==prev){rank=i+1;prev=sig}r.rank=rank});
-  $('#gb').innerHTML=rows.map(r=>{const ghost=String(r.id).startsWith('team:'),all=r.h===4;
-    return `<article class="pc r${r.rank}${r.id===S.me?' you':''}${all?' all':''}${ghost?' ghost':''}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${S.sel===r.id}">
-      <div class="ph"><span class="rk">${r.rank}</span><div class="who"><span class="nm">${esc(nm(r.id))}</span><span class="tier">${ghost?'Not signed in yet':esc(tierOf(r.id))}${!ghost&&streak(r.id)?` · ${streak(r.id)}-day streak`:''}</span></div>
-      <div class="hc"><b>${r.h}/4</b><span>${all?'All goals':'goals hit'}</span></div></div>
-      <div class="ms">${M.map(([x,l])=>{const g=gv(p,x),v=r.v[x],ok=v>=g;
-        return `<div class="m${ok?' ok':''}"><span>${l}${x==='s'&&p==='day'?' (wk)':''}${ok?' ✓':''}</span><b>${v}<small>/${g}</small></b><i class="gb"><i style="width:${Math.min(100,v/g*100)}%"></i></i></div>`}).join('')}</div>
-      ${S.sel===r.id?detail(r.id):''}</article>`}).join('');
+  const shortN=id=>{const w=nameOf(id).split(/\s+/);return w.length>1?w[0]+' '+w.at(-1)[0]+'.':w[0]};
+  const ini=id=>nameOf(id).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const crown='<svg class="cr" viewBox="0 0 30 24" aria-hidden="true"><path d="M2 20 L4 6 L10 12 L15 2 L20 12 L26 6 L28 20Z" fill="currentColor"/></svg>';
+  const top=[[rows[1],2],[rows[0],1],[rows[2],3]].filter(([r])=>r);
+  $('#pod').innerHTML=rows.length>=2?top.map(([r,pos])=>`<button type="button" class="pd po${pos}" data-pid="${esc(r.id)}" aria-label="${esc(nameOf(r.id))}, rank ${r.rank}, ${r.h} of 4 goals">
+    ${pos===1&&r.h?crown:''}<span class="av" style="--c:${colorOf(r.id)}">${esc(ini(r.id))}</span><span class="pn">${esc(first(r.id))}</span><span class="ps">${r.h}/4 goals</span><span class="blk">${r.rank}</span></button>`).join(''):'';
+  const SH={a:'Asks',r:'Refs',q:'Quotes',s:p==='day'?'Sales/wk':'Sales'};
+  $('#gb').innerHTML=`<div class="gh" role="row"><span></span><span style="text-align:start">Name</span>${M.map(([x])=>`<span>${SH[x]}<small>goal ${gv(p,x)}</small></span>`).join('')}</div>`+
+    rows.map(r=>{const ghost=String(r.id).startsWith('team:'),all=r.h===4;
+    return `<div class="gr r${r.rank}${r.id===S.me?' you':''}${all?' all':''}${ghost?' ghost':''}" role="row" tabindex="0" data-pid="${esc(r.id)}" aria-expanded="${S.sel===r.id}">
+      <span class="rk">${r.rank}</span>
+      <span class="nmc"><b>${esc(shortN(r.id))}</b><small>${ghost?'Not signed in yet':all?'All 4 hit':`${r.h}/4 hit`}</small></span>
+      ${M.map(([x,l])=>{const g=gv(p,x),v=r.v[x],ok=v>=g;return `<span class="ring${ok?' ok':''}" style="--p:${Math.min(100,Math.round(v/g*100))}" role="cell" aria-label="${l}: ${v} of ${g}"><span>${v}</span></span>`}).join('')}
+    </div>${S.sel===r.id?`<div class="gx">${detail(r.id)}</div>`:''}`}).join('');
   // team totals
   const t={a:0,r:0,q:0,s:0};for(const id of ppl){const o=tally(id,p);for(const x in t)t[x]+=o[x]}
   $('#tl').textContent='Team totals '+PL[p];
@@ -745,9 +787,9 @@ function renderBoard(){
 function detail(id){const P=[['day','Today'],['month','Month'],['year','Year']],b=String(id).startsWith('team:')?[]:badgesOf(id);
   return `<div class="dt"><table><thead><tr><th></th>${P.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${M.map(([x,l])=>`<tr><td>${l}</td>${P.map(([q])=>{const v=tally(id,q)[x],ok=(x!=='s'||q!=='day')&&v>=gv(q,x);return `<td><b>${v}</b>${ok?' ✓':''}</td>`}).join('')}</tr>`).join('')}</tbody></table>
   ${b.length?`<div class="bd">${badgeHTML(b)}</div>`:''}</div>`}
-const pick=e=>{const c=e.target.closest('.pc[data-id]');if(!c||e.target.closest('.dt'))return;const id=c.dataset.id;S.sel=S.sel===id?null:id;renderBoard()};
+const pick=e=>{const c=e.target.closest('[data-pid]');if(!c||e.target.closest('.dt'))return;const id=c.dataset.pid;S.sel=S.sel===id?null:id;renderBoard()};
 document.addEventListener('click',pick);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pc[data-id]')){e.preventDefault();pick(e)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gr[data-pid]')){e.preventDefault();pick(e)}});
 let plRows=[];
 function renderPL(){
   const q=S.q.toLowerCase(),qd=digits(S.q);
